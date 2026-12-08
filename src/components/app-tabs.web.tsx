@@ -14,9 +14,9 @@ import {
   TabTrigger,
   TabTriggerSlotProps,
 } from 'expo-router/ui';
-import { Pressable, StyleSheet, useColorScheme, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
@@ -57,8 +57,13 @@ export default function AppTabs() {
  * @returns A pressable pill with the label inside.
  */
 export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps) {
+  // Expo Router's slot type includes a ref for its internal View instance.
+  // Pressable cannot receive that ref with the current React Native types, so
+  // omit it while forwarding the remaining trigger props.
+  const { ref: _ref, ...pressableProps } = props;
+
   return (
-    <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
+    <Pressable {...pressableProps} style={({ pressed }) => pressed && styles.pressed}>
       <ThemedView
         type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
         style={styles.tabButtonView}>
@@ -78,10 +83,6 @@ export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps
  * @returns The header View.
  */
 export function CustomTabList(props: TabListProps) {
-  // Same scheme lookup as app-tabs.tsx: anything not 'dark' is light.
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
-
   return (
     <View {...props} style={styles.tabListContainer}>
       <ThemedView type="backgroundElement" style={styles.innerContainer}>
